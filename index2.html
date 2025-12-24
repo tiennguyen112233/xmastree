@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Cormorant:ital,wght@0,300..700;1,300..700&family=Josefin+Sans:ital,wght@0,100..700;1,100..700&family=Margarine&display=swap"
+        rel="stylesheet">
+
+    <title>Document</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100%;
+            width: 100%;
+            background: #D14444;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        #canvas {
+            display: block;
+        }
+
+        .prompt-one,
+        .prompt-two {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            margin: auto;
+            width: 0px;
+            height: 0px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .instruction {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            margin: auto;
+            width: 100px;
+            height: 50px;
+            color: white;
+            font-family: "Arial", sans-serif;
+            font-size: 1em;
+            text-align: center;
+            line-height: 50px;
+            opacity: 0;
+            animation: instruction 4s ease 1s;
+        }
+
+        @keyframes instruction {
+            10% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .prompt-one {
+            animation: prompt 3s ease .5s;
+        }
+
+        .prompt-two {
+            animation: prompt 3s ease .8s;
+        }
+
+        @keyframes prompt {
+            100% {
+                opacity: 0;
+                height: 150px;
+                width: 150px;
+            }
+        }
+
+        .sig {
+            font-size: 1.5em;
+            font-weight: 100;
+            font-family: "Cedarville Cursive";
+        }
+
+        .flip-container {
+            /*cursor: pointer;*/
+
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            margin: auto;
+            -webkit-perspective: 800;
+            -moz-perspective: 800;
+            -o-perspective: 800;
+            perspective: 800;
+            z-index: -1;
+        }
+
+        .flip-container,
+        .front,
+        .back {
+            width: 400px;
+            height: 600px;
+        }
+
+        .flipper {
+            -moz-transform: perspective(800px);
+            -moz-transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .image,
+        .front,
+        .back {
+            -webkit-backface-visibility: hidden;
+            -moz-backface-visibility: hidden;
+            -o-backface-visibility: hidden;
+            backface-visibility: hidden;
+            -webkit-transition: 1s;
+            -webkit-transform-style: preserve-3d;
+            -moz-transition: 1s;
+            -moz-transform-style: preserve-3d;
+            -o-transition: 1s;
+            -o-transform-style: preserve-3d;
+            -ms-transition: 1s;
+            -ms-transform-style: preserve-3d;
+            transition: 1s;
+            transform-style: preserve-3d;
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .back {
+            -webkit-transform: rotateY(-180deg);
+            -moz-transform: rotateY(-180deg);
+            -o-transform: rotateY(-180deg);
+            -ms-transform: rotateY(-180deg);
+            transform: rotateY(-180deg);
+            background: white;
+            text-align: center;
+            padding-top: 20%;
+            font-family: "Quicksand";
+            font-size: .7em;
+            line-height: 150%;
+            box-shadow: 0 0 1px rgba(76, 86, 103, 0.25), 0 2px 18px rgba(31, 37, 50, 0.32);
+        }
+
+        .back-flip {
+            -webkit-transform: rotateY(0deg);
+            -moz-transform: rotateY(0deg);
+            -o-transform: rotateY(0deg);
+            -ms-transform: rotateY(0deg);
+            transform: rotateY(0deg);
+        }
+
+        .front-flip {
+            -webkit-transform: rotateY(180deg);
+            -moz-transform: rotateY(180deg);
+            -o-transform: rotateY(180deg);
+            transform: rotateY(180deg);
+        }
+
+        .front {
+            z-index: 2;
+            box-shadow: 0 0 1px rgba(76, 86, 103, 0.25), 0 2px 18px rgba(31, 37, 50, 0.32);
+        }
+    </style>
+
+    <!-- jQuery Library -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            var $front = $(".front");
+            var $back = $(".back");
+            var windowWidth = $(window).width();
+            if (windowWidth < 610) {
+                $(".flip-container, .front, .back, .image").css("width", windowWidth * .9);
+                $(".flip-container, .front, .back, .image").css("height", (windowWidth * .9) * 1.5);
+                $back.css("fontSize", windowWidth * .025 + "px")
+            } else {
+                $(".flip-container, .front, .back, .image").css("width", 400);
+                $(".flip-container, .front, .back, .image").css("height", 600);
+                $back.css("fontSize", .7 + "em")
+            }
+
+            $("body").click(function () {
+                $front.toggleClass("front-flip");
+                $back.toggleClass("back-flip");
+            });
+
+            $(window).resize(function () {
+                windowWidth = $(window).width();
+                if (windowWidth < 610) {
+                    $(".flip-container, .front, .back, .image").css("width", windowWidth * .9);
+                    $(".flip-container, .front, .back, .image").css("height", (windowWidth * .9) * 1.5);
+                    $back.css("fontSize", windowWidth * .025 + "px")
+                } else {
+                    $(".flip-container, .front, .back, .image").css("width", 400);
+                    $(".flip-container, .front, .back, .image").css("height", 600);
+                    $back.css("fontSize", .7 + "em")
+                }
+            });
+
+            ////////////////////////////////////////////////////////////////////////////////////////////
+
+            //canvas init
+            var canvas = document.getElementById("canvas");
+            var ctx = canvas.getContext("2d");
+
+            //canvas dimensions
+            var W = window.innerWidth;
+            var H = window.innerHeight;
+            canvas.width = W;
+            canvas.height = H;
+
+            //snowflake particles
+            var mp = 75; //max particles
+            var particles = [];
+            for (var i = 0; i < mp; i++) {
+                particles.push({
+                    x: Math.random() * W, //x-coordinate
+                    y: Math.random() * H, //y-coordinate
+                    r: Math.random() * 4 + 1, //radius
+                    d: Math.random() * mp //density
+                })
+            }
+
+            //Lets draw the flakes
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+
+                ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+                ctx.beginPath();
+                for (var i = 0; i < mp; i++) {
+                    var p = particles[i];
+                    ctx.moveTo(p.x, p.y);
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2, true);
+                }
+                ctx.fill();
+                update();
+            }
+
+            //Function to move the snowflakes
+            //angle will be an ongoing incremental flag. Sin and Cos functions will be applied to it to create vertical and horizontal movements of the flakes
+            var angle = 0;
+
+            function update() {
+                angle += 0.01;
+                for (var i = 0; i < mp; i++) {
+                    var p = particles[i];
+                    //Updating X and Y coordinates
+                    //We will add 1 to the cos function to prevent negative values which will lead flakes to move upwards
+                    //Every particle has its own density which can be used to make the downward movement different for each flake
+                    //Lets make it more random by adding in the radius
+                    p.y += Math.cos(angle + p.d) + 1 + p.r / 2;
+                    p.x += Math.sin(angle) * 2;
+
+                    //Sending flakes back from the top when it exits
+                    //Lets make it a bit more organic and let flakes enter from the left and right also.
+                    if (p.x > W + 5 || p.x < 0 || p.y > H) {
+                        if (i % 3 > 0) //66.67% of the flakes
+                        {
+                            particles[i] = {
+                                x: Math.random() * W,
+                                y: -10,
+                                r: p.r,
+                                d: p.d
+                            };
+                        } else {
+                            //If the flake is exitting from the right
+                            if (Math.sin(angle) > 0) {
+                                //Enter from the left
+                                particles[i] = {
+                                    x: -5,
+                                    y: Math.random() * H,
+                                    r: p.r,
+                                    d: p.d
+                                };
+                            } else {
+                                //Enter from the right
+                                particles[i] = {
+                                    x: W + 5,
+                                    y: Math.random() * H,
+                                    r: p.r,
+                                    d: p.d
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+
+            //animation loop
+            setInterval(draw, 33);
+
+            ////////////////////////////////////////////////////////////////////////////////////////////
+        });
+    </script>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+
+    <div class="flip-container">
+        <div class="flipper">
+            <div class="front">
+                <!-- front content -->
+                <img class="image"
+                    src="https://scontent.fhan15-1.fna.fbcdn.net/v/t39.30808-6/490969828_1888132688393277_6162273155236399945_n.jpg?stp=cp6_dst-jpg_tt6&_nc_cat=105&ccb=1-7&_nc_sid=a5f93a&_nc_eui2=AeG60RdjMGhaXJe0xZ8ZxEdw9-iS_uWHQsL36JL-5YdCwny0o6sTR4pGKKrWO-Rj7pXZCL0-7n93pm3pIKRpN2Da&_nc_ohc=jJ3tKKppOZQQ7kNvwGKkehu&_nc_oc=Adn8LuK9dToFgUkqkCZ0D30XDavEubfN_HWAEPnqxbWvwEKOdwgoWyOmK10jk5PgOiBokN2UXdqBmFMV0ZHZz9xN&_nc_zt=23&_nc_ht=scontent.fhan15-1.fna&_nc_gid=hvl8DRtGSJsfF2ecDekqvQ&oh=00_AfkOVYklNzpkcMNhJS_mjabC1D3p9-Gf2qRdBRgy8oOz_A&oe=6951EE70"
+                    width="400" height="600">
+            </div>
+            <div class="back">
+                <!-- back content -->
+                <p class="poem"
+                    style="text-align: left; padding: 0 20px; font-size: 14px; font-family: 'Josefin Sans', sans-serif;">
+                    Dear em bé Đỗ của anh,
+                    <br>
+                    <br> Xin lỗi em nhiều vì sự xuất hiện muộn màng và có phần trốn tránh này của anh
+                    <br> Không biết phải giải thích với em như thế nào
+                    <br> Nhưng vừa rồi với anh là chuỗi ngày khá tệ hại
+                    <br>
+                    <br> Anh biết em có nhiều điều muốn nói, nhiều thứ mà
+                    <br> đáng lẽ ra em cần một người hiểu những điều đó
+                    <br> mà không phải giải thích cái gì cả
+                    <br>
+                    <br> Anh khá nghĩ là có nhiều thứ anh biết
+                    <br> và có nhiều thứ anh cũng không hiểu rằng mình có thật sự hiểu đúng không
+                    <br>
+                    <br> Nhưng dù muộn màng, anh không thể trốn tránh và vô trách nhiệm với em như thế
+                    <br> Dù bây giờ em đang như thế nào, anh cũng muốn nói cảm ơn em nhiều
+                    <br>
+                    <br> Và xin lỗi em nhiều
+                    <br> Anh cũng không biết mình đang liên thiên cái gì cả, em cứ đọc rồi bỏ ngoài tai nhé
+                    <br>
+                    <br> Nhưng điều này thì quan trọng này :
+                    <br> Chúc em ngày Giáng Sinh an lành, bên cạnh người mà mình yêu thương
+                    <br>
+                    <br> Anh nhớ em nhiều...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="instruction-modal">
+        <div class="prompt-one"></div>
+        <div class="prompt-two"></div>
+        <div class="instruction"><strong>TAP ME!</strong></div>
+    </div>
+</body>
+
+</html>
